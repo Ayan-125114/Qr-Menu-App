@@ -5,21 +5,24 @@ const orderSchema = new mongoose.Schema(
     tableNo: {
       type: String,
       default: "Takeaway",
+      trim: true,
     },
     items: [
       {
-        name: { type: String, required: true },
-        price: { type: Number, required: true },
-        qty: { type: Number, required: true },
+        name: { type: String, required: true, trim: true },
+        price: { type: Number, required: true, min: 0 },
+        qty: { type: Number, required: true, min: 1 },
       },
     ],
     totalAmount: {
       type: Number,
       required: true,
+      min: 0,
     },
     customerNote: {
       type: String,
       default: "",
+      trim: true,
     },
     status: {
       type: String,
