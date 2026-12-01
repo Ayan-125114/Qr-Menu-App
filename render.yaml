@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: qr-menu-app
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build && npm --prefix qr-menu-server install
+    startCommand: npm --prefix qr-menu-server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false

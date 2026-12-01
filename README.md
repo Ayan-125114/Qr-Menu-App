@@ -10,6 +10,8 @@ Customers scan a table QR code to browse the live menu and place orders directly
 
 ```text
 qr-menu-app/
+├── api/
+│   └── index.cjs                    # Vercel serverless entry wrapping Express app
 ├── src/
 │   ├── config/
 │   │   └── restaurant.js            # Restaurant name, currency, and categories
@@ -30,24 +32,28 @@ qr-menu-app/
 │   │       └── QrGeneratorTab.jsx   # Generate, download & print table QR codes
 │   └── App.jsx                      # Routes between Customer Menu and Owner Panel
 │
-└── qr-menu-server/
-    ├── config/
-    │   └── db.js                    # MongoDB connection setup
-    ├── data/
-    │   └── sampleMenu.js            # Starter dishes for quick seeding
-    ├── models/
-    │   ├── MenuItem.js              # Dish schema
-    │   └── Order.js                 # Order schema
-    ├── routes/
-    │   ├── menuRoutes.js            # /api/menu CRUD + /api/menu/seed
-    │   └── orderRoutes.js           # /api/orders create, list, status update
-    ├── .env.example                 # Required backend environment variables
-    └── server.js                    # Express entry point
+├── qr-menu-server/
+│   ├── config/
+│   │   └── db.js                    # MongoDB connection setup (cached for serverless)
+│   ├── data/
+│   │   └── sampleMenu.js            # Starter dishes for quick seeding
+│   ├── models/
+│   │   ├── MenuItem.js              # Dish schema
+│   │   └── Order.js                 # Order schema
+│   ├── routes/
+│   │   ├── menuRoutes.js            # /api/menu CRUD + /api/menu/seed
+│   │   └── orderRoutes.js           # /api/orders create, list, status update
+│   ├── seed.js                      # CLI script to reset DB and insert sample menu
+│   ├── app.js                       # Express app (also serves dist/ in production)
+│   ├── server.js                    # Standalone Node server entry point
+│   └── .env.example                 # Required backend environment variables
+├── render.yaml                      # Render Blueprint (single full-stack web service)
+└── vercel.json                      # Vercel config (Vite frontend + /api serverless)
 ```
 
 ---
 
-## Quick Start
+## Local Development
 
 ### 1. Start the Backend (`qr-menu-server`)
 
@@ -55,6 +61,7 @@ qr-menu-app/
 cd qr-menu-server
 npm install
 cp .env.example .env   # Add your MongoDB connection string in MONGO_URI
+npm run seed           # Optional: clear DB & load 12 sample dishes
 npm run dev
 ```
 
@@ -65,21 +72,34 @@ npm install
 npm run dev
 ```
 
-Optional: Create a `.env` file in the project root (see `.env.example`) if your backend runs on a custom URL:
+---
 
-```env
-VITE_API_URL=http://localhost:5000
-```
+## Deployment
+
+### Option A: Deploy Full-Stack on Render (Recommended — Free & Simple)
+
+1. Push your code to GitHub (already configured with `render.yaml`).
+2. Log in to [Render](https://render.com) → **New +** → **Blueprint** (or **New Web Service**).
+3. Connect your `Ayan-125114/Qr-Menu-App` repository.
+4. When prompted for environment variables, paste your MongoDB Atlas URI as `MONGO_URI`.
+5. Click **Apply / Create Web Service**. Render will build the frontend + backend and give you one live URL (e.g. `https://qr-menu-app.onrender.com`).
+
+> Make sure MongoDB Atlas **Network Access** allows `0.0.0.0/0` so cloud servers can connect.
+
+### Option B: Deploy Full-Stack on Vercel
+
+1. Log in to [Vercel](https://vercel.com) → **Add New Project** → import `Ayan-125114/Qr-Menu-App`.
+2. Vercel detects `vercel.json` automatically.
+3. Under **Environment Variables**, add `MONGO_URI` with your MongoDB Atlas connection string.
+4. Click **Deploy**.
 
 ---
 
 ## Key URLs
 
-- **Customer Menu (Takeaway):** `http://localhost:5173/`
-- **Customer Menu (Specific Table):** `http://localhost:5173/?table=5`
-- **Owner Dashboard:** `http://localhost:5173/?view=owner` (or `?view=kitchen`)
-
----
+- **Customer Menu (Takeaway):** `/`
+- **Customer Menu (Table QR):** `/?table=5`
+- **Owner Dashboard (Orders, Menu Manager, QR Generator):** `/?view=owner`
 
 ## Customizing Restaurant Info
 
